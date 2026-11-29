@@ -29,7 +29,7 @@ BOOKS = [
     ("frances-hodgson-burnett_the-secret-garden", "The Secret Garden", "Frances Hodgson Burnett"),
 ]
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "scratchlm_public_domain_corpus_expansion.txt"
 REPORT = ROOT / "scratchlm_public_domain_corpus_expansion_report.json"
 
