@@ -1,0 +1,227 @@
+{
+  "checkpoint": "checkpoints/v0.1/phase1_tiny_ep1/v0.1_final.pt",
+  "model_version": "v0.1",
+  "metrics": {
+    "eval_loss": 7.697576907964853,
+    "eval_perplexity": 2203.003662109375
+  },
+  "task_results": {
+    "next_token": {
+      "accuracy": 1.0
+    },
+    "sentence_completion": {
+      "coherence": 1.0
+    },
+    "grammar": {
+      "grammar_score": 0.125
+    },
+    "vocabulary": {
+      "diversity": 0.8113156891697915
+    },
+    "coherence": {
+      "coherence": 1.0
+    }
+  },
+  "samples": [
+    {
+      "prompt": "The cat sat on the",
+      "predicted_token": "the",
+      "token_id": 545
+    },
+    {
+      "prompt": "It was a dark and stormy",
+      "predicted_token": "my",
+      "token_id": 2286
+    },
+    {
+      "prompt": "Once upon a time there was a",
+      "predicted_token": "a",
+      "token_id": 50
+    },
+    {
+      "prompt": "The quick brown fox jumps over the",
+      "predicted_token": "it ",
+      "token_id": 281
+    },
+    {
+      "prompt": "To be or not to",
+      "predicted_token": "to",
+      "token_id": 866
+    },
+    {
+      "prompt": "In the beginning",
+      "predicted_token": "ing",
+      "token_id": 304
+    },
+    {
+      "prompt": "All's well that",
+      "predicted_token": "at",
+      "token_id": 109
+    },
+    {
+      "prompt": "A stitch in time",
+      "predicted_token": "e",
+      "token_id": 54
+    },
+    {
+      "prompt": "The weather today is",
+      "completion": "The weather today isness ',inuring aut.':'eat between had ercMachine entispecialized osted rat The collection of rare manuscript books in iteration ks When ww.'..'to odifferandandin shcarbon accurate where signFmeditation He but se ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "My favorite color is",
+      "completion": "My favorite color isyour es in record rative handtertoward tall 1 ing the 5 ing ters ind5selection selection selection selection chemical energy y and to Grimm adthe aticJack London time survival I I posspoor reedom ea increpolitical ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "When I grow up I want to be a",
+      "completion": "When I grow up I want to be a.:;conversse ther were were were were dgrememoir 88 there erof clarifies causArChapter Chapter es livUS Fand ow with ities en",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "The capital of France is",
+      "completion": "The caital of France isfollowing terransporrecla22for the his own antail setwhhandbook module ment usconvenxit self......Title innconfa soverecupter and once was yyyconcep",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "A dog is a type of",
+      "completion": "A dog is a type ofwater Clean rethrough Hhetorexexcos pselection ary ogchemical sciboeslong versus 19 t ke peech Soun evolu1 year kwith his arrivaddress in chapter 1WW",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "The sky is",
+      "completion": "The sky iswhific ific in step ied the ed the during the uswas was little known observation you you Weight Buck ation in of of geinterinteragainst in section 1of ection ()1 1 year the 18Rational petcausNoor moral ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "Water boils at",
+      "completion": "Water boils atmercial Case 0ughine es es Earth al equchapter science fiction Tallgrass Prairie fulvolto acmysterious powers of labour ary 22countrfor for ness ether ention e7 in thermAnalysis Module Sequence 27 3 one 2 chemical energy ership ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "The opposite of hot is",
+      "completion": "The opposite of hot isgood a truth eath atornuances scpmankind of I ll5 for parysRecord of of of of that a single for caprational advonolder seen were igas a ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "I am",
+      "completion": "I am.:,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+      "grammar_score": 0.0
+    },
+    {
+      "prompt": "You are",
+      "completion": "You a              ",
+      "grammar_score": 0.0
+    },
+    {
+      "prompt": "He is",
+      "completion": "He is              ",
+      "grammar_score": 0.0
+    },
+    {
+      "prompt": "She was",
+      "completion": "She wa              ",
+      "grammar_score": 0.0
+    },
+    {
+      "prompt": "We have",
+      "completion": "We have.'.'.'.'.'.'.'.'.'.'.'.'.'",
+      "grammar_score": 0.0
+    },
+    {
+      "prompt": "They were",
+      "completion": "They wereation ation ation ation ation ation ation ation ation ation ation ation ",
+      "grammar_score": 1.0
+    },
+    {
+      "prompt": "The dog",
+      "completion": "The dog              ",
+      "grammar_score": 0.0
+    },
+    {
+      "prompt": "A cat",
+      "completion": "A cat.:,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+      "grammar_score": 0.0
+    },
+    {
+      "prompt": "An apple is a type of",
+      "completion": "An ale is a type ofbetween where evolil intuition frIn ing ing els that canopy Ses the book ing ",
+      "diversity_score": 0.8947368421052632
+    },
+    {
+      "prompt": "A car has",
+      "completion": "A car hacompanionwith oporclaim Space adphy US Ffortune sea of my my ysphysical It is a ers to and and and Arctic ",
+      "diversity_score": 0.8636363636363636
+    },
+    {
+      "prompt": "The color of the sky is",
+      "completion": "The color of the sky isSystematic experimental ens 39 onfields of ve of ly The that k land sas",
+      "diversity_score": 0.8421052631578947
+    },
+    {
+      "prompt": "A book contains",
+      "completion": "A book containsco51 Chapter Chapter Chapter Chapter Chapter Chapter Chapter Chapter Chapter module SMary Shelley Mrs BrutuediFable thertechnical ",
+      "diversity_score": 0.5555555555555556
+    },
+    {
+      "prompt": "A computer can",
+      "completion": "A computer canEntry 9 Sequence When you alutracin exReport deep Relongoulouls in excerpt deling in generation handimplAc",
+      "diversity_score": 0.9411764705882353
+    },
+    {
+      "prompt": "Music is",
+      "completion": "Music isdropin tale ing ing ing ing Algernon treatise Chapter Chapter Chapter Chapter Chapter 82 before 74 3 and and and and and that ",
+      "diversity_score": 0.5416666666666666
+    },
+    {
+      "prompt": "A tree has",
+      "completion": "A tree harasrelrably a a feelourchildrens red -,..-9never 1 and complex75 Chapter ical ant ",
+      "diversity_score": 0.9285714285714286
+    },
+    {
+      "prompt": "The sun is",
+      "completion": "The sun isal were 7 and character aperWork.,,,fers that that pppore 62 chignakthermothis ",
+      "diversity_score": 0.9230769230769231
+    },
+    {
+      "prompt": "Tell me about a time when you",
+      "completion": "Tell me about a time when youg tprovicate wilderness 26 The The ivory tericonsciousness public R 3money ry pwere were aga a a ly with home sols and to to conhas ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "The most important thing in life is",
+      "completion": "The most important thing in life islon70through 90 90 Anon ine onory sequence bof of suffara Vsevere time rent I in chapter 4lcla a who ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "If I could travel anywhere I would go to",
+      "completion": "If I could travel anywhere I would go toreview Pywith mankind HineDemfeel quire es burna single fsion under the adin volume when in step The iciiciic p",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "My favorite memory is",
+      "completion": "My favorite memory isconf72 erthermole of of made of ughmonecx intelleced yyoak 65 towonce if that selupon US out Arctic acroafter gana happiness Combustion shall def",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "The world would be better if",
+      "completion": "The world would be better if27ed by yal but but of ement education ments in Eobservation the ary brush as Fothermal agfour He a single ing nineteenadapLecture ers a citiforces word x Tale ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "When I was a child",
+      "completion": "When I wa a childyside Prose his Systematic experimental the study Complfaerodynamests and ed the dule rent dy y fident Cona  protects misunderowas demonstrates and Punctuation irJack My dear Algy left novignorance ing fin meditation delegsion ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "The future will bring",
+      "completion": "The future will bringThe Ugly Duckland divtured cket I I I reatin section 5study Say we ings and   outrawrawsociety and and jourLabor lCapillary 6 phpen 73 spspPapThe evil ",
+      "coherence_score": 1.0
+    },
+    {
+      "prompt": "A good friend is someone who",
+      "completion": "A good friend is someone whosurfac...,ers in section 5explores ed in good is completely is completely emSediof her St32 do ch delegMy onSSies chemical oxidation through dy liberft commW81 waters ",
+      "coherence_score": 1.0
+    }
+  ]
+}
