@@ -46,6 +46,10 @@ class LossChartCanvas(tk.Canvas if HAS_TKINTER else object):
 
         self.train_history: List[Tuple[float, float]] = []  # (x_step, loss)
         self.val_history: List[Tuple[float, float]] = []    # (x_step, loss)
+        # Keep full numeric history, but throttle expensive Tk canvas redraws.
+        self._redraw_job = None
+        self._redraw_interval_ms = 200
+        self._max_render_points = 600
 
         self.padding_left = 45
         self.padding_right = 15
@@ -60,6 +64,12 @@ class LossChartCanvas(tk.Canvas if HAS_TKINTER else object):
             return
         self.train_history.clear()
         self.val_history.clear()
+        if self._redraw_job is not None:
+            try:
+                self.after_cancel(self._redraw_job)
+            except Exception:
+                pass
+            self._redraw_job = None
         self.redraw()
 
     def add_point(self, step: float, train_loss: Optional[float] = None, val_loss: Optional[float] = None):
@@ -70,7 +80,7 @@ class LossChartCanvas(tk.Canvas if HAS_TKINTER else object):
             self.train_history.append((float(step), float(train_loss)))
         if val_loss is not None:
             self.val_history.append((float(step), float(val_loss)))
-        self.redraw()
+        self._schedule_redraw()
 
     def set_data(self, train_history: List[Tuple[float, float]], val_history: Optional[List[Tuple[float, float]]] = None):
         """Set full dataset and redraw."""
@@ -78,7 +88,29 @@ class LossChartCanvas(tk.Canvas if HAS_TKINTER else object):
             return
         self.train_history = list(train_history)
         self.val_history = list(val_history) if val_history else []
+        self._schedule_redraw()
+
+    def _schedule_redraw(self):
+        """Coalesce frequent training updates into at most five redraws/second."""
+        if not HAS_TKINTER or self._redraw_job is not None:
+            return
+        try:
+            self._redraw_job = self.after(self._redraw_interval_ms, self._run_scheduled_redraw)
+        except Exception:
+            self._redraw_job = None
+            self.redraw()
+
+    def _run_scheduled_redraw(self):
+        self._redraw_job = None
         self.redraw()
+
+    def _render_points(self, history):
+        """Downsample for display while retaining the complete underlying history."""
+        limit = self._max_render_points
+        if len(history) <= limit:
+            return history
+        stride = (len(history) - 1) / (limit - 1)
+        return [history[round(i * stride)] for i in range(limit)]
 
     def redraw(self):
         """Redraw axes, grid, legends, and loss lines."""
@@ -108,9 +140,15 @@ class LossChartCanvas(tk.Canvas if HAS_TKINTER else object):
             )
             return
 
-        # Determine bounds
-        all_x = [pt[0] for pt in self.train_history + self.val_history]
-        all_y = [pt[1] for pt in self.train_history + self.val_history]
+        # Only render a bounded number of points. Full histories remain available
+        # for metrics and future export, but canvas complexity stays predictable.
+        train_points = self._render_points(self.train_history)
+        val_points = self._render_points(self.val_history)
+
+        # Determine bounds from the rendered series.
+        all_points = train_points + val_points
+        all_x = [point[0] for point in all_points]
+        all_y = [point[1] for point in all_points]
 
         min_x = min(all_x) if all_x else 0
         max_x = max(all_x) if all_x else 1
@@ -144,32 +182,26 @@ class LossChartCanvas(tk.Canvas if HAS_TKINTER else object):
             return cx, cy
 
         # Draw Training Loss Line
-        if len(self.train_history) >= 2:
+        if len(train_points) >= 2:
             coords = []
-            for x, y in self.train_history:
+            for x, y in train_points:
                 cx, cy = to_canvas(x, y)
                 coords.extend([cx, cy])
-            self.create_line(coords, fill=self.train_color, width=2, smooth=True)
-            for x, y in self.train_history:
-                cx, cy = to_canvas(x, y)
-                self.create_oval(cx - 3, cy - 3, cx + 3, cy + 3, fill=self.train_color, outline="#181825")
-        elif len(self.train_history) == 1:
-            cx, cy = to_canvas(*self.train_history[0])
-            self.create_oval(cx - 4, cy - 4, cx + 4, cy + 4, fill=self.train_color)
+            self.create_line(coords, fill=self.train_color, width=2)
+        elif len(train_points) == 1:
+            cx, cy = to_canvas(*train_points[0])
+            self.create_oval(cx - 3, cy - 3, cx + 3, cy + 3, fill=self.train_color, outline="")
 
         # Draw Validation Loss Line
-        if len(self.val_history) >= 2:
+        if len(val_points) >= 2:
             coords = []
-            for x, y in self.val_history:
+            for x, y in val_points:
                 cx, cy = to_canvas(x, y)
                 coords.extend([cx, cy])
-            self.create_line(coords, fill=self.val_color, width=2, smooth=True)
-            for x, y in self.val_history:
-                cx, cy = to_canvas(x, y)
-                self.create_oval(cx - 3, cy - 3, cx + 3, cy + 3, fill=self.val_color, outline="#181825")
-        elif len(self.val_history) == 1:
-            cx, cy = to_canvas(*self.val_history[0])
-            self.create_oval(cx - 4, cy - 4, cx + 4, cy + 4, fill=self.val_color)
+            self.create_line(coords, fill=self.val_color, width=2)
+        elif len(val_points) == 1:
+            cx, cy = to_canvas(*val_points[0])
+            self.create_oval(cx - 3, cy - 3, cx + 3, cy + 3, fill=self.val_color, outline="")
 
         # Legend
         leg_x = w - pr - 120
