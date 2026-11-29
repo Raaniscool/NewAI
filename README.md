@@ -26,6 +26,29 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
+### Running the Desktop App (Windows)
+
+**Easiest way:** double-click `Run ScratchLM.bat` in the project folder. It finds
+Python, installs dependencies on first run, then opens the app window. The window
+stays open and prints any error instead of flashing and closing.
+
+**Manual way** (Command Prompt or PowerShell, in the project folder):
+
+```cmd
+pip install -r requirements.txt
+python src\scripts\run_gui.py
+```
+
+Requirements: Python 3.10+ from [python.org](https://www.python.org/downloads/)
+(tick "Add python.exe to PATH" during install — the standard installer includes Tkinter).
+
+Notes:
+- First launch can take a while because it loads PyTorch.
+- The training tab ships without a dataset (data/processed/ is not in git). Use
+  `Browse...` to pick any `.txt` file — `data/raw/sample_english.txt` works for a
+  quick demo — or build the full corpus with `python src/scripts/build_corpus.py`.
+- To build a standalone `dist\ScratchLM.exe`: `powershell -ExecutionPolicy Bypass -File scripts\build_windows_app.ps1`
+
 ### Training Your First Model
 
 ```bash
