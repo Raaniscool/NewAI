@@ -225,9 +225,26 @@ class InferenceEngine:
         else:
             input_ids = [self.tokenizer.bos_token_id]
 
-        input_tensor = torch.tensor([input_ids], device=self.device)
+        # Validate tokenizer/model compatibility before entering the generation loop.
+        vocab_size = self.model.config.vocab_size
+        if not input_ids:
+            raise ValueError("The tokenizer returned no token IDs for the prompt.")
+        min_token_id = min(input_ids)
+        max_token_id = max(input_ids)
+        if min_token_id < 0 or max_token_id >= vocab_size:
+            raise ValueError(
+                "Tokenizer/model vocabulary mismatch: prompt token IDs range "
+                f"from {min_token_id} to {max_token_id}, but the model supports "
+                f"IDs 0 through {vocab_size - 1}. Load the tokenizer saved with "
+                "this checkpoint."
+            )
+
+        input_tensor = torch.tensor([input_ids], dtype=torch.long, device=self.device)
         output_ids = input_ids.copy()
         generated_token_ids = []
+        context_length = int(self.model.config.context_length)
+        if context_length < 1:
+            raise ValueError(f"Invalid model context length: {context_length}")
 
         start_time = time.time()
         stopped_early = False
@@ -241,8 +258,11 @@ class InferenceEngine:
                     stopped_early = True
                     break
 
-                # Predict next token logits
-                logits = self.model.get_next_token_logits(curr_tensor)
+                # Use a sliding context window. Positional embeddings have a fixed
+                # maximum length, so passing the entire growing sequence eventually
+                # indexes beyond the model's context capacity.
+                context_tensor = curr_tensor[:, -context_length:]
+                logits = self.model.get_next_token_logits(context_tensor)
 
                 if temperature > 0 and temperature != 1.0:
                     logits = logits / temperature
