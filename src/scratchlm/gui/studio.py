@@ -90,6 +90,39 @@ class ScratchLMTrainingStudio(ScratchLMApp):
             wraplength=650,
         ).pack(anchor=tk.W, pady=(2, 10))
 
+        # Keep the preview responsive by showing a navigable window of text
+        # instead of inserting an entire multi-megabyte document into Tk.
+        self.preview_page_size = 12000
+        self.preview_text = ""
+        self.preview_offset = 0
+        self.preview_page_status = ttk.Label(
+            right, text="No document selected", style="Muted.TLabel"
+        )
+        self.preview_page_status.pack(anchor=tk.W, pady=(0, 4))
+
+        preview_nav = ttk.Frame(right)
+        preview_nav.pack(fill=tk.X, pady=(0, 5))
+        ttk.Button(
+            preview_nav, text="|< Start",
+            command=lambda: self._show_preview_page(0),
+        ).pack(side=tk.LEFT, padx=(0, 3))
+        self.preview_prev_button = ttk.Button(
+            preview_nav, text="< Previous", command=self._preview_previous
+        )
+        self.preview_prev_button.pack(side=tk.LEFT, padx=3)
+        ttk.Button(
+            preview_nav, text="Middle",
+            command=self._preview_middle,
+        ).pack(side=tk.LEFT, padx=3)
+        self.preview_next_button = ttk.Button(
+            preview_nav, text="Next >", command=self._preview_next
+        )
+        self.preview_next_button.pack(side=tk.LEFT, padx=3)
+        ttk.Button(
+            preview_nav, text="End >|",
+            command=self._preview_end,
+        ).pack(side=tk.LEFT, padx=3)
+
         self.preview = scrolledtext.ScrolledText(
             right, height=13, wrap=tk.WORD, font=("Segoe UI", 9),
             bg=self.input_bg, fg=self.fg_color, insertbackground=self.fg_color,
@@ -97,6 +130,8 @@ class ScratchLMTrainingStudio(ScratchLMApp):
         )
         self.preview.pack(fill=tk.BOTH, expand=True, pady=(0, 10))
         self.preview.insert(tk.END, "Select a document to preview its extracted text.")
+        self.preview_prev_button.configure(state=tk.DISABLED)
+        self.preview_next_button.configure(state=tk.DISABLED)
         self.library_tree.bind("<<TreeviewSelect>>", self._preview_selected)
 
         settings = ttk.Frame(right, style="Card.TFrame", padding=10)
@@ -269,12 +304,58 @@ class ScratchLMTrainingStudio(ScratchLMApp):
         doc = next((d for d in self.documents if d["id"] == selected[0]), None)
         if not doc:
             return
-        self.preview.delete("1.0", tk.END)
         try:
-            text = self._extract_document(Path(doc["path"]))
-            self.preview.insert(tk.END, text[:12000] or "[No extractable text found.]")
+            self.preview_text = self._extract_document(Path(doc["path"]))
+            self._show_preview_page(0)
         except Exception as exc:
+            self.preview_text = ""
+            self.preview_offset = 0
+            self.preview.delete("1.0", tk.END)
             self.preview.insert(tk.END, f"Preview failed:\n{exc}")
+            self.preview_page_status.config(text="Preview unavailable")
+            self.preview_prev_button.configure(state=tk.DISABLED)
+            self.preview_next_button.configure(state=tk.DISABLED)
+
+    def _show_preview_page(self, offset):
+        """Display one bounded section of the selected document."""
+        total = len(self.preview_text)
+        if not total:
+            self.preview_offset = 0
+            page = "[No extractable text found.]"
+            end = 0
+        else:
+            max_offset = max(0, total - self.preview_page_size)
+            self.preview_offset = max(0, min(int(offset), max_offset))
+            end = min(total, self.preview_offset + self.preview_page_size)
+            page = self.preview_text[self.preview_offset:end]
+
+        self.preview.delete("1.0", tk.END)
+        self.preview.insert(tk.END, page)
+        if total:
+            self.preview_page_status.config(
+                text=f"Characters {self.preview_offset + 1:,}–{end:,} of {total:,}"
+            )
+        else:
+            self.preview_page_status.config(text="Empty document")
+        self.preview_prev_button.configure(
+            state=tk.NORMAL if self.preview_offset > 0 else tk.DISABLED
+        )
+        self.preview_next_button.configure(
+            state=tk.NORMAL if end < total else tk.DISABLED
+        )
+
+    def _preview_previous(self):
+        self._show_preview_page(self.preview_offset - self.preview_page_size)
+
+    def _preview_next(self):
+        self._show_preview_page(self.preview_offset + self.preview_page_size)
+
+    def _preview_middle(self):
+        middle = max(0, (len(self.preview_text) - self.preview_page_size) // 2)
+        self._show_preview_page(middle)
+
+    def _preview_end(self):
+        self._show_preview_page(len(self.preview_text) - self.preview_page_size)
 
     def _remove_selected(self):
         selected = set(self.library_tree.selection())
