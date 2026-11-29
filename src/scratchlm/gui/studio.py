@@ -382,3 +382,15 @@ class ScratchLMTrainingStudio(ScratchLMApp):
             messagebox.showinfo("Dataset ready", status)
         except Exception as exc:
             messagebox.showerror("Dataset preparation failed", str(exc))
+
+
+def main():
+    """Launch the Training Studio window."""
+    if not HAS_TKINTER:
+        raise SystemExit("Tkinter is required for ScratchLM Training Studio.")
+    app = ScratchLMTrainingStudio()
+    app.run()
+
+
+if __name__ == "__main__":
+    main()
