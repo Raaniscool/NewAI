@@ -1051,8 +1051,9 @@ class ScratchLMApp:
             self.chk_combobox.set(chk_paths[0])
             self.eval_chk_combo.set(chk_paths[0])
 
-        if tok_paths and not self.tok_combobox.get():
-            self.tok_combobox.set(tok_paths[0])
+        # Leave the tokenizer unset by default. InferenceEngine resolves the
+        # tokenizer beside the selected checkpoint, avoiding newest-tokenizer
+        # mismatches when multiple experiments exist.
 
     def _load_model_threaded(self):
         if not HAS_TKINTER or self.root is None:
