@@ -16,6 +16,7 @@ from scratchlm.model.config import TransformerConfig, TrainingConfig, TokenizerC
 from scratchlm.tokenizer import BaseTokenizer, BPETokenizer
 from scratchlm.data import TextDataset, SlidingWindowDataset
 from scratchlm.utils import paths, get_logger, set_seed
+from scratchlm.utils.checkpoint_io import safe_torch_load
 from scratchlm.utils.logging import TrainingLogger
 from .loop import TrainingLoop
 from .checkpoint import CheckpointManager
@@ -206,7 +207,7 @@ class Trainer:
         checkpoint_path = Path(checkpoint_path)
         
         # Load checkpoint
-        checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
+        checkpoint = safe_torch_load(checkpoint_path, map_location='cpu')
         
         # Create model from config
         config_dict = checkpoint['config']
