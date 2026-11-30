@@ -5,6 +5,7 @@ Provides functions for loading text data from files and directories.
 """
 
 import json
+import re
 from typing import List, Optional, Union, Iterator
 from pathlib import Path
 import os
@@ -18,32 +19,26 @@ def load_text_file(
     max_lines: Optional[int] = None,
 ) -> List[str]:
     """
-    Load text from a single file.
-    
-    Args:
-        file_path: Path to the text file
-        encoding: File encoding
-        max_lines: Maximum number of lines to read (None for all)
-        
-    Returns:
-        List of lines (without newlines)
+    Load a text file as documents, preserving line breaks inside each document.
+
+    Blank lines separate documents. A single newline remains part of the
+    document so paragraph and line boundaries can be learned by the tokenizer.
+    max_lines, when provided, limits the number of physical lines read.
     """
     file_path = Path(file_path)
-    
+
     if not file_path.exists():
         raise FileNotFoundError(f"File not found: {file_path}")
-    
-    texts = []
-    with open(file_path, 'r', encoding=encoding) as f:
-        for i, line in enumerate(f):
-            if max_lines is not None and i >= max_lines:
-                break
-            # Remove trailing newline
-            line = line.rstrip('\n').rstrip('\r')
-            if line.strip():  # Skip empty lines
-                texts.append(line)
-    
-    return texts
+
+    with open(file_path, "r", encoding=encoding, newline="") as f:
+        if max_lines is None:
+            content = f.read()
+        else:
+            content = "".join(next_lines for _, next_lines in zip(range(max_lines), f))
+
+    content = content.replace("\r\n", "\n").replace("\r", "\n")
+    documents = re.split(r"\n[ \t]*\n+", content)
+    return [document.strip("\n") for document in documents if document.strip()]
 
 
 def load_text_directory(
