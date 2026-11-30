@@ -9,7 +9,7 @@ import torch
 from scratchlm.training.checkpoint import CheckpointManager
 from scratchlm.utils.checkpoint_io import safe_torch_load
 
-from scratchlm.data.loader import load_text_file
+from scratchlm.data.loader import load_text_file, save_processed_text, load_data
 from scratchlm.data.preprocessing import TextCleaner
 from scratchlm.tokenizer.bpe import BPETokenizer
 from scratchlm.tokenizer.utils import load_tokenizer, tokenizer_fingerprint
@@ -27,6 +27,18 @@ class TestTextBoundaryPreservation(unittest.TestCase):
             self.assertEqual(
                 load_text_file(path),
                 ["First line\nSecond line", "Third line\nFourth line"],
+            )
+
+    def test_processed_text_writer_round_trips_separate_documents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "processed.txt"
+            documents = ["First line\\nSecond line", "A separate document"]
+            save_processed_text(documents, path)
+
+            self.assertEqual(load_text_file(path), documents)
+            self.assertEqual(
+                load_data([path], min_length=1, max_length=100),
+                documents,
             )
 
     def test_cleaner_preserves_single_and_paragraph_newlines(self):
