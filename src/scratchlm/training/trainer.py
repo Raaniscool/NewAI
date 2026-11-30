@@ -206,14 +206,14 @@ class Trainer:
         checkpoint_path = Path(checkpoint_path)
         
         # Load checkpoint
-        checkpoint = torch.load(checkpoint_path, map_location='cpu')
+        checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
         
         # Create model from config
         config_dict = checkpoint['config']
         config = TransformerConfig.from_dict(config_dict)
         
         model = ScratchLM(config)
-        model.load_state_dict(checkpoint['state_dict'])
+        model.load_state_dict(checkpoint.get('model_state_dict', checkpoint.get('state_dict', checkpoint)))
         
         # Set model
         self.model = model
