@@ -193,22 +193,24 @@ class SlidingWindowDataset(Dataset):
             self.windows.extend(windows)
     
     def _create_windows(self, token_ids: List[int]) -> List[np.ndarray]:
-        """Create sliding windows from a token sequence."""
+        """Create padded windows that cover every next-token target.
+
+        The final partial window matters: without it, the tail of a document
+        is discarded whenever its length is not an exact multiple of stride.
+        """
         windows = []
-        
-        # Skip sequences shorter than context_length
-        if len(token_ids) < self.context_length:
-            # Pad and add as single window
-            padded = token_ids + [self.pad_token_id] * (self.context_length - len(token_ids))
-            windows.append(np.array(padded, dtype=np.int64))
+        if len(token_ids) < 2:
             return windows
-        
-        # Create windows with stride
-        for start in range(0, len(token_ids) - self.context_length + 1, self.stride):
-            end = start + self.context_length
-            window = token_ids[start:end]
+
+        stride = max(1, min(self.stride, self.context_length - 1))
+        for start in range(0, len(token_ids) - 1, stride):
+            window = token_ids[start:start + self.context_length]
+            if len(window) < 2:
+                continue
+            if len(window) < self.context_length:
+                window = window + [self.pad_token_id] * (self.context_length - len(window))
             windows.append(np.array(window, dtype=np.int64))
-        
+
         return windows
     
     def __len__(self) -> int:
@@ -229,8 +231,8 @@ class SlidingWindowDataset(Dataset):
         # Labels are all tokens except first (shifted by 1)
         labels = window[1:]
         
-        # Attention mask (all 1s since we don't pad windows)
-        attention_mask = np.ones_like(input_ids, dtype=np.int64)
+        # Mask padding in the final partial window.
+        attention_mask = (input_ids != self.pad_token_id).astype(np.int64)
         
         return input_ids, labels, attention_mask
 
