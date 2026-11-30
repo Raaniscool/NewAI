@@ -6,6 +6,7 @@ Optimized with inverted-index sequence tracking for fast sub-second BPE training
 """
 
 import json
+import re
 from collections import defaultdict, Counter
 from typing import List, Dict, Tuple, Optional, Set
 from pathlib import Path
@@ -29,11 +30,13 @@ class BPETokenizer(BaseTokenizer):
         bos_token: str = "<s>",
         eos_token: str = "</s>",
         min_frequency: int = 2,
+        max_token_length: int = 32,
     ):
         super().__init__()
         
         self._target_vocab_size = vocab_size
         self.min_frequency = min_frequency
+        self.max_token_length = max(1, int(max_token_length))
         self.pad_token = pad_token
         self.unk_token = unk_token
         self.bos_token = bos_token
@@ -115,32 +118,46 @@ class BPETokenizer(BaseTokenizer):
         self._sequences = []
         self._pair_counts = Counter()
         self._pair_to_seqs = defaultdict(set)
-        
-        for seq_idx, text in enumerate(texts):
-            base_tokens = self._split_into_base_tokens(text)
-            token_ids = [self._vocab.get(token, self.unk_token_id) for token in base_tokens]
-            self._sequences.append(token_ids)
-            
-            for j in range(len(token_ids) - 1):
-                pair = (token_ids[j], token_ids[j + 1])
-                self._pair_counts[pair] += 1
-                self._pair_to_seqs[pair].add(seq_idx)
+
+        # Train merges inside pre-tokenized units (words, numbers, punctuation,
+        # and whitespace runs). This prevents BPE from merging whole sentences
+        # simply because adjacent words repeat across documents.
+        for text in texts:
+            for piece in self._split_into_pretokens(text):
+                token_ids = [self._vocab.get(token, self.unk_token_id)
+                             for token in self._split_into_base_tokens(piece)]
+                if not token_ids:
+                    continue
+                seq_idx = len(self._sequences)
+                self._sequences.append(token_ids)
+
+                for j in range(len(token_ids) - 1):
+                    pair = (token_ids[j], token_ids[j + 1])
+                    self._pair_counts[pair] += 1
+                    self._pair_to_seqs[pair].add(seq_idx)
     
     def _split_into_base_tokens(self, text: str) -> List[str]:
-        """Split text into characters without changing their original order.
-
-        Do not filter whitespace or punctuation here. Every input character
-        must be represented so encode/decode can round-trip the source text.
-        """
+        """Split a pre-tokenized piece into characters without losing text."""
         return list(text)
+
+    def _split_into_pretokens(self, text: str) -> List[str]:
+        """Split into merge-safe pieces while preserving every source character.
+
+        BPE merges are limited to a word, number, punctuation run, or whitespace
+        run. This prevents sentence-sized vocabulary entries on repetitive data.
+        """
+        return re.findall(r"\s+|[^\W\d_]+|\d+|[^\w\s]+|_+", text, flags=re.UNICODE)
     
     def _find_most_frequent_pair(self) -> Tuple[Optional[Tuple[int, int]], int]:
-        if not self._pair_counts:
-            return None, 0
-        most_common = self._pair_counts.most_common(1)
-        if not most_common:
-            return None, 0
-        return most_common[0]
+        # Ignore merges that would create oversized tokens. Continue looking
+        # for the most frequent eligible pair instead of stopping prematurely.
+        eligible = (
+            (pair, count)
+            for pair, count in self._pair_counts.items()
+            if len(self._id_to_token[pair[0]]) + len(self._id_to_token[pair[1]])
+            <= self.max_token_length
+        )
+        return max(eligible, key=lambda item: item[1], default=(None, 0))
     
     def _merge_pair(self, pair: Tuple[int, int]):
         """Merge a pair of token IDs and update affected sequences via inverted index."""
@@ -209,10 +226,14 @@ class BPETokenizer(BaseTokenizer):
 
     def encode(self, text: str, add_special_tokens: bool = True) -> List[int]:
         """Encode text into token IDs using learned BPE merges."""
-        base_tokens = self._split_into_base_tokens(text)
-        token_ids = [self._vocab.get(token, self.unk_token_id) for token in base_tokens]
-        token_ids = self._apply_merges(token_ids)
-        
+        # Use the same pre-token boundaries as training, preventing merges
+        # across words or other piece boundaries during inference.
+        token_ids = []
+        for piece in self._split_into_pretokens(text):
+            base_ids = [self._vocab.get(token, self.unk_token_id)
+                        for token in self._split_into_base_tokens(piece)]
+            token_ids.extend(self._apply_merges(base_ids))
+
         if add_special_tokens:
             token_ids = [self.bos_token_id] + token_ids + [self.eos_token_id]
         
@@ -305,6 +326,7 @@ class BPETokenizer(BaseTokenizer):
         config = {
             "vocab_size": self._target_vocab_size,
             "min_frequency": self.min_frequency,
+            "max_token_length": self.max_token_length,
             "pad_token": self.pad_token,
             "unk_token": self.unk_token,
             "bos_token": self.bos_token,
@@ -324,6 +346,7 @@ class BPETokenizer(BaseTokenizer):
         tokenizer = cls(
             vocab_size=config.get("vocab_size", 4096),
             min_frequency=config.get("min_frequency", 2),
+            max_token_length=config.get("max_token_length", 32),
             pad_token=config.get("pad_token", "<pad>"),
             unk_token=config.get("unk_token", "<unk>"),
             bos_token=config.get("bos_token", "<s>"),
