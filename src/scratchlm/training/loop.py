@@ -116,7 +116,7 @@ class TrainingLoop:
             checkpoint_dir = paths.checkpoints / config.model_version / config.experiment_id
         self.checkpoint_dir = Path(checkpoint_dir)
         self.checkpoint_manager = CheckpointManager(
-            checkpoint_dir=self.checkpoint_dir,
+            checkpoint_dir=self.checkpoint_dir.parent,
             model_version=config.model_version,
             experiment_id=config.experiment_id,
         )
