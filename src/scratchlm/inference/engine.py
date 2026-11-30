@@ -20,6 +20,7 @@ import torch.nn.functional as F
 from scratchlm.model import ScratchLM
 from scratchlm.model.config import TransformerConfig, get_config_preset
 from scratchlm.tokenizer import BaseTokenizer, load_tokenizer
+from scratchlm.tokenizer.utils import tokenizer_fingerprint
 from scratchlm.utils.paths import paths
 from scratchlm.utils.checkpoint_io import safe_torch_load
 
@@ -183,6 +184,23 @@ class InferenceEngine:
 
         tokenizer_path = Path(tokenizer_path)
         tokenizer = load_tokenizer(tokenizer_path)
+
+        if tokenizer.vocab_size != config.vocab_size:
+            raise ValueError(
+                "Tokenizer/model vocabulary size mismatch: checkpoint expects "
+                f"{config.vocab_size}, but {tokenizer_path} contains {tokenizer.vocab_size}."
+            )
+
+        expected_tokenizer = checkpoint.get("tokenizer")
+        if isinstance(expected_tokenizer, dict) and expected_tokenizer.get("sha256"):
+            actual_tokenizer = tokenizer_fingerprint(tokenizer)
+            if actual_tokenizer["sha256"] != expected_tokenizer["sha256"]:
+                raise ValueError(
+                    "Tokenizer fingerprint mismatch: this tokenizer is not the one "
+                    "recorded in the checkpoint. Select the exact tokenizer saved "
+                    "with this model."
+                )
+
         self.tokenizer = tokenizer
 
         # Build ModelInfo summary
