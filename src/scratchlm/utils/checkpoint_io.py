@@ -15,5 +15,13 @@ def safe_torch_load(path, map_location="cpu"):
         scalar_constructor = np._core.multiarray.scalar
     except AttributeError:  # NumPy 1.x compatibility
         scalar_constructor = np.core.multiarray.scalar
-    with torch.serialization.safe_globals([scalar_constructor]):
+    # NumPy scalar pickles also refer to their dtype class. Limit the allowlist
+    # to the concrete scalar dtypes used by legacy training metadata.
+    safe_types = [
+        scalar_constructor,
+        np.dtype,
+        type(np.dtype(np.float64)),
+        type(np.dtype(np.int64)),
+    ]
+    with torch.serialization.safe_globals(safe_types):
         return torch.load(path, map_location=map_location, weights_only=True)
