@@ -68,7 +68,9 @@ class TextCleaner:
         
         # Normalize whitespace
         if self.normalize_whitespace:
-            text = re.sub(r'\s+', ' ', text)
+            text = text.replace('\r\n', '\n').replace('\r', '\n')
+            text = re.sub(r'[^\S\n]+', ' ', text)
+            text = re.sub(r' *\n *', '\n', text)
         
         # Lowercase
         if self.lowercase:
@@ -88,7 +90,7 @@ class TextCleaner:
         
         # Remove control characters
         if self.remove_control_chars:
-            text = ''.join(char for char in text if char == '\\n' or unicodedata.category(char)[0] != 'C')
+            text = ''.join(char for char in text if char == '\n' or unicodedata.category(char)[0] != 'C')
         
         # Fix apostrophes
         if self.fix_apostrophes:
@@ -104,7 +106,9 @@ class TextCleaner:
         
         # Remove excessive whitespace
         if self.remove_excessive_whitespace:
-            text = re.sub(r'\s+', ' ', text).strip()
+            text = re.sub(r'[ \t]+', ' ', text)
+            text = re.sub(r' *\n *', '\n', text)
+            text = re.sub(r'\n{3,}', '\n\n', text).strip()
         
         return text
     
