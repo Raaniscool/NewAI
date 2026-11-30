@@ -295,7 +295,7 @@ class BPETokenizer(BaseTokenizer):
             for (left, right), new_id in sorted(self._merges.items(), key=lambda x: x[1]):
                 # Store IDs only. Token strings may contain spaces,
                 # newlines, or delimiter characters.
-                f.write(f"{left} {right} {new_id}\\n")
+                f.write(f"{left} {right} {new_id}\n")
         
         config_path = directory / "config.json"
         config = {
