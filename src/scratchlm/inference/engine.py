@@ -237,9 +237,12 @@ class InferenceEngine:
         if self.model is None or self.tokenizer is None:
             raise RuntimeError("Model and tokenizer must be loaded prior to generation.")
 
-        # Encode prompt
+        # Match training: prompts begin with BOS, but EOS is reserved for
+        # the model to predict at the end of a generated document.
         if prompt.strip():
-            input_ids = self.tokenizer.encode(prompt, add_special_tokens=True)
+            input_ids = [self.tokenizer.bos_token_id] + self.tokenizer.encode(
+                prompt, add_special_tokens=False
+            )
         else:
             input_ids = [self.tokenizer.bos_token_id]
 
