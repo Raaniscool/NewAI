@@ -165,14 +165,14 @@ class TestGUITrainingAndSharedBackend(unittest.TestCase):
 
         trainer.train(train_texts=train_texts, train_tokenizer=True)
 
-        checkpoints = list((trainer.checkpoint_dir / "exp_gen_test").glob("*.pt"))
+        checkpoints = list(trainer.checkpoint_dir.glob("*.pt"))
         self.assertGreater(len(checkpoints), 0, "Should generate at least one checkpoint file.")
         chk_path = checkpoints[0]
 
-        tok_path = trainer.checkpoint_dir.parent.parent / "tokenizers" / f"{m_cfg.version}_bpe_{tok_cfg.vocab_size}"
+        tok_path = trainer.checkpoint_dir / "tokenizer"
 
         engine = InferenceEngine(device="cpu")
-        info = engine.load_model_and_tokenizer(chk_path, tok_path if tok_path.exists() else None)
+        info = engine.load_model_and_tokenizer(chk_path, tok_path)
 
         self.assertEqual(info.version, "v_gen_test")
 
