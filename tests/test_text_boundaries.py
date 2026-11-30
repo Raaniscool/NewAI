@@ -4,6 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import torch
+
+from scratchlm.training.checkpoint import CheckpointManager
+from scratchlm.utils.checkpoint_io import safe_torch_load
+
 from scratchlm.data.loader import load_text_file
 from scratchlm.data.preprocessing import TextCleaner
 from scratchlm.tokenizer.bpe import BPETokenizer
@@ -42,6 +47,26 @@ class TestTextBoundaryPreservation(unittest.TestCase):
 
         self.assertNotIn(tokenizer.unk_token_id, token_ids)
         self.assertEqual(tokenizer.decode(token_ids), sample)
+
+    def test_checkpoint_records_tokenizer_fingerprint(self):
+        tokenizer = BPETokenizer(vocab_size=256, min_frequency=2)
+        tokenizer.train(["checkpoint tokenizer", "checkpoint tokenizer"], show_progress=False)
+        fingerprint = tokenizer_fingerprint(tokenizer)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            manager = CheckpointManager(
+                checkpoint_dir=Path(tmp) / "checkpoints",
+                model_version="v_test",
+                experiment_id="tokenizer_provenance",
+                tokenizer_metadata=fingerprint,
+            )
+            saved = manager.save_checkpoint(
+                torch.nn.Linear(2, 2),
+                save_optimizer=False,
+            )
+            checkpoint = safe_torch_load(saved)
+
+        self.assertEqual(checkpoint["tokenizer"]["sha256"], fingerprint["sha256"])
 
     def test_tokenizer_fingerprint_survives_save_and_load(self):
         tokenizer = BPETokenizer(vocab_size=256, min_frequency=2)
