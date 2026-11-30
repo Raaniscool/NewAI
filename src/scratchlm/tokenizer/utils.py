@@ -175,3 +175,24 @@ if __name__ == "__main__":
         # Verify they're the same
         assert loaded.vocab_size == tokenizer.vocab_size
         print("Tokenizer save/load test passed!")
+
+
+def tokenizer_fingerprint(tokenizer: BaseTokenizer) -> dict:
+    """Return stable metadata identifying the exact token-to-ID and merge map."""
+    import hashlib
+
+    payload = {
+        "vocab": tokenizer.get_vocab(),
+        "merges": tokenizer.get_merge_rules() if hasattr(tokenizer, "get_merge_rules") else [],
+    }
+    canonical = json.dumps(
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return {
+        "type": tokenizer.__class__.__name__,
+        "vocab_size": tokenizer.vocab_size,
+        "sha256": hashlib.sha256(canonical).hexdigest(),
+    }
