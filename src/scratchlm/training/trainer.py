@@ -308,6 +308,8 @@ class Trainer:
         self.logger.info("Creating training loop...")
         
         # Create training loop
+        from scratchlm.tokenizer.utils import tokenizer_fingerprint
+
         self.training_loop = TrainingLoop(
             model=self.model,
             train_dataset=self.train_dataset,
@@ -319,6 +321,7 @@ class Trainer:
             epoch_callback=epoch_callback,
             cancel_callback=cancel_callback,
             log_callback=log_callback,
+            tokenizer_metadata=tokenizer_fingerprint(self.tokenizer) if self.tokenizer is not None else None,
         )
         
         return self.training_loop
