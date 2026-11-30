@@ -11,6 +11,9 @@ def safe_torch_load(path, map_location="cpu"):
     scalar constructor supports older checkpoints that predate that fix without
     disabling PyTorch's restricted unpickler.
     """
-    scalar_constructor = np._core.multiarray.scalar
+    try:
+        scalar_constructor = np._core.multiarray.scalar
+    except AttributeError:  # NumPy 1.x compatibility
+        scalar_constructor = np.core.multiarray.scalar
     with torch.serialization.safe_globals([scalar_constructor]):
         return torch.load(path, map_location=map_location, weights_only=True)
