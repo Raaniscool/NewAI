@@ -168,6 +168,8 @@ class TestGUITrainingAndSharedBackend(unittest.TestCase):
         checkpoints = list(trainer.checkpoint_dir.glob("*.pt"))
         self.assertGreater(len(checkpoints), 0, "Should generate at least one checkpoint file.")
         chk_path = checkpoints[0]
+        self.assertEqual(chk_path.parent, trainer.checkpoint_dir)
+        self.assertEqual(chk_path.parent.name, "exp_gen_test")
 
         tok_path = trainer.checkpoint_dir / "tokenizer"
 
