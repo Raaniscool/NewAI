@@ -131,7 +131,10 @@ class Trainer:
         
         # Save tokenizer
         if save_path is None:
-            save_path = paths.tokenizers / f"{self.model_config.version}_bpe_{tokenizer.vocab_size}"
+            # Keep the exact tokenizer beside this experiment's checkpoints.
+            # A shared version/vocab path can be overwritten by a later run,
+            # silently pairing old model weights with a different token map.
+            save_path = self.checkpoint_dir / "tokenizer"
         save_path = Path(save_path)
         save_path.mkdir(parents=True, exist_ok=True)
         tokenizer.save(save_path)
