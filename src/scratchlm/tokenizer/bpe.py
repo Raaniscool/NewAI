@@ -55,7 +55,10 @@ class BPETokenizer(BaseTokenizer):
         
         self._base_vocab: Dict[str, int] = {}
         self._next_id = len(self._special_tokens)
-        self._pattern = re.compile(r"''|'|[^\w' ]|")
+        # Base tokens are individual Unicode characters. Keeping the original
+        # character order is essential: punctuation and whitespace must never
+        # be collected separately and appended later.
+        self._pattern = None
     
     def train(
         self,
@@ -122,18 +125,12 @@ class BPETokenizer(BaseTokenizer):
                 self._pair_to_seqs[pair].add(seq_idx)
     
     def _split_into_base_tokens(self, text: str) -> List[str]:
-        """Split text into base character tokens."""
-        tokens = []
-        for match in self._pattern.finditer(text):
-            token = match.group()
-            if token:
-                tokens.append(token)
-        
-        remaining = self._pattern.sub('', text)
-        if remaining:
-            tokens.extend(list(remaining))
-        
-        return [t for t in tokens if t.strip() or t in ' \t\n']
+        """Split text into characters without changing their original order.
+
+        Do not filter whitespace or punctuation here. Every input character
+        must be represented so encode/decode can round-trip the source text.
+        """
+        return list(text)
     
     def _find_most_frequent_pair(self) -> Tuple[Optional[Tuple[int, int]], int]:
         if not self._pair_counts:
@@ -348,20 +345,26 @@ class BPETokenizer(BaseTokenizer):
                     line = line.strip()
                     if not line:
                         continue
-                    parts = line.split("->")
-                    if len(parts) < 2:
+                    # Token text can contain spaces or delimiters. Parse the
+                    # stable numeric IDs at the end of each line instead.
+                    try:
+                        ids_part = line.rsplit("(", 1)[1].rstrip(")").strip()
+                        left_id_text, right_id_text, arrow, new_id_text = ids_part.split()
+                        if arrow != "->":
+                            continue
+                        left_id = int(left_id_text)
+                        right_id = int(right_id_text)
+                        new_id = int(new_id_text)
+                    except (IndexError, ValueError):
                         continue
-                    left_right = parts[0].strip().split()
-                    new_token_part = parts[1].strip().split()[0]
-                    if len(left_right) == 2:
-                        left_token, right_token = left_right
-                        new_token = new_token_part
-                        left_id = tokenizer._vocab.get(left_token)
-                        right_id = tokenizer._vocab.get(right_token)
-                        new_id = tokenizer._vocab.get(new_token)
-                        if left_id is not None and right_id is not None and new_id is not None:
-                            tokenizer._merges[(left_id, right_id)] = new_id
-                            tokenizer._reverse_merges[new_id] = (left_id, right_id)
+
+                    if (
+                        left_id in tokenizer._id_to_token
+                        and right_id in tokenizer._id_to_token
+                        and new_id in tokenizer._id_to_token
+                    ):
+                        tokenizer._merges[(left_id, right_id)] = new_id
+                        tokenizer._reverse_merges[new_id] = (left_id, right_id)
         
         return tokenizer
 
