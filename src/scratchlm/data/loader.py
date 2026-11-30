@@ -169,7 +169,7 @@ def save_processed_text(
         texts: List of text strings to save
         file_path: Path to save to
         encoding: File encoding
-        one_per_line: Whether to save one text per line
+        one_per_line: Whether to save each document as a separate blank-line-delimited block
         
     Returns:
         Path to the saved file
@@ -179,8 +179,11 @@ def save_processed_text(
     
     with open(file_path, 'w', encoding=encoding) as f:
         if one_per_line:
-            for text in texts:
-                f.write(text + '\n')
+            # Match load_text_file(): blank lines delimit documents, while
+            # single newlines inside each text remain part of that document.
+            documents = [text.rstrip("\r\n") for text in texts if text.strip()]
+            if documents:
+                f.write("\n\n".join(documents) + "\n")
         else:
             # Save as JSON
             json.dump(texts, f, indent=2)
