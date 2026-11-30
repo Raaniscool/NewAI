@@ -254,29 +254,32 @@ class Trainer:
         
         # Create datasets
         train_token_ids = tokenize_texts(train_texts)
-        self.train_dataset = TokenizedDataset(
+        self.train_dataset = SlidingWindowDataset(
             token_ids_list=train_token_ids,
             context_length=context_length,
-            tokenizer=self.tokenizer,
+            stride=max(1, context_length - 1),
+            pad_token_id=self.tokenizer.pad_token_id,
         )
         
         self.logger.info(f"Train dataset: {len(self.train_dataset)} samples")
         
         if val_texts is not None:
             val_token_ids = tokenize_texts(val_texts)
-            self.val_dataset = TokenizedDataset(
+            self.val_dataset = SlidingWindowDataset(
                 token_ids_list=val_token_ids,
                 context_length=context_length,
-                tokenizer=self.tokenizer,
+                stride=max(1, context_length - 1),
+                pad_token_id=self.tokenizer.pad_token_id,
             )
             self.logger.info(f"Val dataset: {len(self.val_dataset)} samples")
         
         if test_texts is not None:
             test_token_ids = tokenize_texts(test_texts)
-            self.test_dataset = TokenizedDataset(
+            self.test_dataset = SlidingWindowDataset(
                 token_ids_list=test_token_ids,
                 context_length=context_length,
-                tokenizer=self.tokenizer,
+                stride=max(1, context_length - 1),
+                pad_token_id=self.tokenizer.pad_token_id,
             )
             self.logger.info(f"Test dataset: {len(self.test_dataset)} samples")
     
