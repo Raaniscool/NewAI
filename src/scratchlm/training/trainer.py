@@ -254,7 +254,9 @@ class Trainer:
         
         # Tokenize texts
         def tokenize_texts(texts):
-            return [self.tokenizer.encode(text, add_special_tokens=False) for text in texts]
+            # Each document begins with BOS and ends with EOS so the model
+            # learns both document starts and when a sequence should stop.
+            return [self.tokenizer.encode(text, add_special_tokens=True) for text in texts]
         
         # Create datasets
         train_token_ids = tokenize_texts(train_texts)
