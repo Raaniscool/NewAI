@@ -933,9 +933,10 @@ class ScratchLMApp:
         chk_path = selected[0]
         self.chk_combobox.set(chk_path)
 
-        toks = self.engine.find_local_tokenizers()
-        if toks:
-            self.tok_combobox.set(toks[0]["path"])
+        # Prefer the tokenizer stored beside this checkpoint. Never pair a
+        # checkpoint with whichever tokenizer happens to be newest globally.
+        matching_tokenizer = Path(chk_path).parent / "tokenizer"
+        self.tok_combobox.set(str(matching_tokenizer) if matching_tokenizer.is_dir() else "")
 
         self.notebook.select(self.tab_generate)
         self._load_model_threaded()
