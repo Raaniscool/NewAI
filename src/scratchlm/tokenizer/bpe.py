@@ -252,7 +252,12 @@ class BPETokenizer(BaseTokenizer):
             for i in range(len(tokens) - 1):
                 pair = (tokens[i], tokens[i + 1])
                 if pair in self._merges:
-                    rank = self._merges[pair]
+                    merged_id = self._merges[pair]
+                    # Also enforce the current safety limit when loading older
+                    # tokenizer files that may contain oversized merge rules.
+                    if len(self._id_to_token.get(merged_id, "")) > self.max_token_length:
+                        continue
+                    rank = merged_id
                     if rank < min_rank:
                         min_rank = rank
                         best_pair = pair
