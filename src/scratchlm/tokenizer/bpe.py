@@ -5,7 +5,6 @@ Implements BPE tokenization from scratch, including training.
 Optimized with inverted-index sequence tracking for fast sub-second BPE training.
 """
 
-import re
 import json
 from collections import defaultdict, Counter
 from typing import List, Dict, Tuple, Optional, Set
@@ -58,7 +57,6 @@ class BPETokenizer(BaseTokenizer):
         # Base tokens are individual Unicode characters. Keeping the original
         # character order is essential: punctuation and whitespace must never
         # be collected separately and appended later.
-        self._pattern = None
     
     def train(
         self,
@@ -295,10 +293,9 @@ class BPETokenizer(BaseTokenizer):
         merges_path = directory / "merges.txt"
         with open(merges_path, 'w', encoding='utf-8') as f:
             for (left, right), new_id in sorted(self._merges.items(), key=lambda x: x[1]):
-                left_token = self._id_to_token[left]
-                right_token = self._id_to_token[right]
-                new_token = self._id_to_token[new_id]
-                f.write(f"{left_token} {right_token} -> {new_token} ({left} {right} -> {new_id})\n")
+                # Store IDs only. Token strings may contain spaces,
+                # newlines, or delimiter characters.
+                f.write(f"{left} {right} {new_id}\\n")
         
         config_path = directory / "config.json"
         config = {
@@ -345,16 +342,20 @@ class BPETokenizer(BaseTokenizer):
                     line = line.strip()
                     if not line:
                         continue
-                    # Token text can contain spaces or delimiters. Parse the
-                    # stable numeric IDs at the end of each line instead.
+                    # Current files store three numeric IDs per line. Also
+                    # accept the older human-readable format for compatibility.
                     try:
-                        ids_part = line.rsplit("(", 1)[1].rstrip(")").strip()
-                        left_id_text, right_id_text, arrow, new_id_text = ids_part.split()
-                        if arrow != "->":
-                            continue
-                        left_id = int(left_id_text)
-                        right_id = int(right_id_text)
-                        new_id = int(new_id_text)
+                        fields = line.split()
+                        if len(fields) == 3 and all(field.isdigit() for field in fields):
+                            left_id, right_id, new_id = map(int, fields)
+                        else:
+                            ids_part = line.rsplit("(", 1)[1].rstrip(")").strip()
+                            left_id_text, right_id_text, arrow, new_id_text = ids_part.split()
+                            if arrow != "->":
+                                continue
+                            left_id = int(left_id_text)
+                            right_id = int(right_id_text)
+                            new_id = int(new_id_text)
                     except (IndexError, ValueError):
                         continue
 
