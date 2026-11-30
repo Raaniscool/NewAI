@@ -76,6 +76,7 @@ class TrainingLoop:
         epoch_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
         cancel_callback: Optional[Callable[[], bool]] = None,
         log_callback: Optional[Callable[[str], None]] = None,
+        tokenizer_metadata: Optional[Dict[str, Any]] = None,
     ):
         """
         Initialize the training loop.
@@ -119,6 +120,7 @@ class TrainingLoop:
             checkpoint_dir=self.checkpoint_dir.parent,
             model_version=config.model_version,
             experiment_id=config.experiment_id,
+            tokenizer_metadata=tokenizer_metadata,
         )
         
         # Set up logging
