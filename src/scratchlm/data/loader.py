@@ -59,7 +59,7 @@ def load_text_directory(
         max_files: Maximum number of files to read (None for all)
         
     Returns:
-        List of all lines from all files
+        List of documents from all files, preserving internal line breaks
     """
     directory = Path(directory)
     
