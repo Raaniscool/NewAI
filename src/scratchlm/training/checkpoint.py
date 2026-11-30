@@ -12,6 +12,22 @@ import torch
 from scratchlm.utils.paths import paths
 
 
+def _to_builtin(value):
+    """Convert metadata values to safe, plain Python types for weights_only loading."""
+    if isinstance(value, dict):
+        return {str(key): _to_builtin(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_to_builtin(item) for item in value]
+    # NumPy scalar values (for example np.float64 from np.exp) expose item().
+    item = getattr(value, "item", None)
+    if callable(item):
+        try:
+            return _to_builtin(item())
+        except (TypeError, ValueError):
+            pass
+    return value
+
+
 class CheckpointManager:
     """
     Manages saving and loading of training checkpoints.
@@ -95,13 +111,13 @@ class CheckpointManager:
         checkpoint = {
             'model_version': self.model_version,
             'experiment_id': self.experiment_id,
-            'step': step,
-            'epoch': epoch,
-            'loss': loss,
-            'val_loss': val_loss,
-            'metrics': metrics,
+            'step': int(step),
+            'epoch': int(epoch),
+            'loss': float(loss),
+            'val_loss': None if val_loss is None else float(val_loss),
+            'metrics': _to_builtin(metrics),
             'timestamp': timestamp,
-            'config': model.config.to_dict() if hasattr(model, 'config') and hasattr(model.config, 'to_dict') else {},
+            'config': _to_builtin(model.config.to_dict()) if hasattr(model, 'config') and hasattr(model.config, 'to_dict') else {},
             'model_state_dict': model.state_dict(),
         }
         
@@ -117,11 +133,11 @@ class CheckpointManager:
         metadata = {
             'model_version': self.model_version,
             'experiment_id': self.experiment_id,
-            'step': step,
-            'epoch': epoch,
-            'loss': loss,
-            'val_loss': val_loss,
-            'metrics': metrics,
+            'step': int(step),
+            'epoch': int(epoch),
+            'loss': float(loss),
+            'val_loss': None if val_loss is None else float(val_loss),
+            'metrics': _to_builtin(metrics),
             'timestamp': timestamp,
             'file': checkpoint_name + '.pt',
         }
@@ -217,7 +233,7 @@ class CheckpointManager:
                     raise FileNotFoundError("No checkpoints found")
         
         # Load checkpoint
-        checkpoint = torch.load(path, map_location='cpu')
+        checkpoint = torch.load(path, map_location='cpu', weights_only=True)
         
         # Load model state
         if model is not None:
