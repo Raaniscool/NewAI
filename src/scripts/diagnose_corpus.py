@@ -130,13 +130,54 @@ def main():
     train_ok = inspect_split("TRAIN SPLIT", train_texts, tokenizer)
     val_ok = inspect_split("VALIDATION SPLIT", val_texts, tokenizer)
 
-    print("\nRESULT")
-    if train_ok and val_ok:
+    # Mirror Trainer.prepare_data() exactly, without creating a model or training.
+    from scratchlm.data.dataset import SlidingWindowDataset
+
+    context_length = model_config.context_length
+    stride = max(1, context_length - 1)
+    train_ids = [tokenizer.encode(text, add_special_tokens=False) for text in train_texts]
+    val_ids = [tokenizer.encode(text, add_special_tokens=False) for text in val_texts]
+    train_dataset = SlidingWindowDataset(
+        token_ids_list=train_ids,
+        context_length=context_length,
+        stride=stride,
+        pad_token_id=tokenizer.pad_token_id,
+    )
+    val_dataset = SlidingWindowDataset(
+        token_ids_list=val_ids,
+        context_length=context_length,
+        stride=stride,
+        pad_token_id=tokenizer.pad_token_id,
+    )
+
+    train_target_tokens = sum(max(0, len(ids) - 1) for ids in train_ids)
+    val_target_tokens = sum(max(0, len(ids) - 1) for ids in val_ids)
+    print("\\nTRAINING DATASET PREFLIGHT")
+    print(f"  Model preset:       tiny")
+    print(f"  Context length:    {context_length}")
+    print(f"  Window stride:     {stride}")
+    print(f"  Model vocab size:  {tokenizer.vocab_size}")
+    print(f"  Train windows:     {len(train_dataset):,}")
+    print(f"  Validation windows: {len(val_dataset):,}")
+    print(f"  Train next-token targets: {train_target_tokens:,}")
+    print(f"  Validation next-token targets: {val_target_tokens:,}")
+
+    dataset_ok = (
+        len(train_dataset) > 0
+        and len(val_dataset) > 0
+        and train_target_tokens > 0
+        and val_target_tokens > 0
+        and tokenizer.vocab_size == model_config.vocab_size
+    )
+
+    print("\\nRESULT")
+    if train_ok and val_ok and dataset_ok:
         print("PASS: both splits round-trip exactly with zero unknown tokens.")
-        print("This validates the loaded text and a newly trained tokenizer.")
+        print("PASS: training and validation windows are created using the trainer's settings.")
+        print("This is a data/tokenizer preflight only. No model training was performed.")
         return 0
 
-    print("FAIL: corpus text did not round-trip perfectly.")
+    print("FAIL: corpus/tokenizer round-trip or dataset preflight failed.")
     print("Do not start model training yet.")
     return 1
 
