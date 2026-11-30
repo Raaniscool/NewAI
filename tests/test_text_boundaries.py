@@ -32,7 +32,7 @@ class TestTextBoundaryPreservation(unittest.TestCase):
     def test_processed_text_writer_round_trips_separate_documents(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "processed.txt"
-            documents = ["First line\\nSecond line", "A separate document"]
+            documents = ["First line\nSecond line", "A separate document"]
             save_processed_text(documents, path)
 
             self.assertEqual(load_text_file(path), documents)
