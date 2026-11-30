@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Optional, Dict, Any, List
 import torch
 
+from scratchlm.utils.checkpoint_io import safe_torch_load
 from scratchlm.utils.paths import paths
 
 
@@ -233,7 +234,7 @@ class CheckpointManager:
                     raise FileNotFoundError("No checkpoints found")
         
         # Load checkpoint
-        checkpoint = torch.load(path, map_location='cpu', weights_only=True)
+        checkpoint = safe_torch_load(path, map_location='cpu')
         
         # Load model state
         if model is not None:
