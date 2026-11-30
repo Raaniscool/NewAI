@@ -21,6 +21,7 @@ from scratchlm.model import ScratchLM
 from scratchlm.model.config import TransformerConfig, get_config_preset
 from scratchlm.tokenizer import BaseTokenizer, load_tokenizer
 from scratchlm.utils.paths import paths
+from scratchlm.utils.checkpoint_io import safe_torch_load
 
 
 @dataclass
@@ -134,7 +135,7 @@ class InferenceEngine:
             raise FileNotFoundError(f"Checkpoint file not found: {checkpoint_path}")
 
         # Load PyTorch state dict
-        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+        checkpoint = safe_torch_load(checkpoint_path, map_location="cpu")
         if not isinstance(checkpoint, dict):
             raise ValueError(f"Invalid checkpoint format in {checkpoint_path}")
 
