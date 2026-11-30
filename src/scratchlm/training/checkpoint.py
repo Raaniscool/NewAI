@@ -45,6 +45,7 @@ class CheckpointManager:
         checkpoint_dir: Path,
         model_version: str = "v0.1",
         experiment_id: str = "exp001",
+        tokenizer_metadata: Optional[Dict[str, Any]] = None,
     ):
         """
         Initialize the checkpoint manager.
@@ -57,6 +58,7 @@ class CheckpointManager:
         self.checkpoint_dir = Path(checkpoint_dir)
         self.model_version = model_version
         self.experiment_id = experiment_id
+        self.tokenizer_metadata = _to_builtin(tokenizer_metadata)
         
         # Create checkpoint directory
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
@@ -119,6 +121,7 @@ class CheckpointManager:
             'metrics': _to_builtin(metrics),
             'timestamp': timestamp,
             'config': _to_builtin(model.config.to_dict()) if hasattr(model, 'config') and hasattr(model.config, 'to_dict') else {},
+            'tokenizer': self.tokenizer_metadata,
             'model_state_dict': model.state_dict(),
         }
         
@@ -140,6 +143,7 @@ class CheckpointManager:
             'val_loss': None if val_loss is None else float(val_loss),
             'metrics': _to_builtin(metrics),
             'timestamp': timestamp,
+            'tokenizer': self.tokenizer_metadata,
             'file': checkpoint_name + '.pt',
         }
         
