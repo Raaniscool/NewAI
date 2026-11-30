@@ -98,7 +98,8 @@ class BPETokenizer(BaseTokenizer):
         # Reserve the complete printable ASCII set plus line-break whitespace.
         # This prevents validation-only punctuation (for example '*') and
         # document separators from silently becoming <unk> tokens.
-        chars = {chr(code) for code in range(32, 127)} | {"\\n"}
+        chars = {chr(code) for code in range(32, 127)}
+        chars.add(chr(10))
         for text in texts:
             base_tokens = self._split_into_base_tokens(text)
             chars.update(base_tokens)
