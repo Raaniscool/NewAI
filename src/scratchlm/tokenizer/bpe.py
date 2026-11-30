@@ -6,7 +6,6 @@ Optimized with inverted-index sequence tracking for fast sub-second BPE training
 """
 
 import json
-import string
 from collections import defaultdict, Counter
 from typing import List, Dict, Tuple, Optional, Set
 from pathlib import Path
@@ -99,7 +98,7 @@ class BPETokenizer(BaseTokenizer):
         # Reserve the complete printable ASCII set plus line-break whitespace.
         # This prevents validation-only punctuation (for example '*') and
         # document separators from silently becoming <unk> tokens.
-        chars = set(string.printable)
+        chars = {chr(code) for code in range(32, 127)} | {"\\n"}
         for text in texts:
             base_tokens = self._split_into_base_tokens(text)
             chars.update(base_tokens)
