@@ -36,6 +36,13 @@ class TestCheckpointSafety(unittest.TestCase):
             self.assertEqual(loaded["metrics"]["nested"]["count"], 7)
             self.assertIs(type(loaded["metrics"]["nested"]["count"]), int)
 
+    def test_legacy_numpy_scalar_checkpoint_uses_restricted_loader(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "legacy.pt"
+            torch.save({"legacy_metric": np.float64(2.75)}, path)
+            loaded = safe_torch_load(path)
+            self.assertAlmostEqual(float(loaded["legacy_metric"]), 2.75)
+
     def test_checkpoint_manager_appends_experiment_id_once(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "checkpoints"
