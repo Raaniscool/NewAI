@@ -15,29 +15,29 @@ class TestTextBoundaryPreservation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "corpus.txt"
             path.write_text(
-                "First line\\nSecond line\\n\\nThird line\\nFourth line\\n",
+                "First line\nSecond line\n\nThird line\nFourth line\n",
                 encoding="utf-8",
             )
 
             self.assertEqual(
                 load_text_file(path),
-                ["First line\\nSecond line", "Third line\\nFourth line"],
+                ["First line\nSecond line", "Third line\nFourth line"],
             )
 
     def test_cleaner_preserves_single_and_paragraph_newlines(self):
         cleaner = TextCleaner(min_length=1, max_length=1000)
-        cleaned = cleaner("  First line  \\nSecond line\\n\\nThird line  ")
+        cleaned = cleaner("  First line  \nSecond line\n\nThird line  ")
 
-        self.assertEqual(cleaned, "First line\\nSecond line\\n\\nThird line")
+        self.assertEqual(cleaned, "First line\nSecond line\n\nThird line")
 
     def test_bpe_round_trips_newlines_and_validation_only_ascii_punctuation(self):
         tokenizer = BPETokenizer(vocab_size=256, min_frequency=2)
         tokenizer.train(
-            ["alpha beta\\ngamma delta", "alpha beta\\nepsilon delta"],
+            ["alpha beta\ngamma delta", "alpha beta\nepsilon delta"],
             show_progress=False,
         )
 
-        sample = "alpha beta\\ngamma * delta"
+        sample = "alpha beta\ngamma * delta"
         token_ids = tokenizer.encode(sample, add_special_tokens=False)
 
         self.assertNotIn(tokenizer.unk_token_id, token_ids)
