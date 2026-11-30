@@ -88,7 +88,7 @@ class TextCleaner:
         
         # Remove control characters
         if self.remove_control_chars:
-            text = ''.join(char for char in text if unicodedata.category(char)[0] != 'C')
+            text = ''.join(char for char in text if char == '\\n' or unicodedata.category(char)[0] != 'C')
         
         # Fix apostrophes
         if self.fix_apostrophes:
