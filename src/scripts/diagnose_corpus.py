@@ -152,7 +152,7 @@ def main():
 
     train_target_tokens = sum(max(0, len(ids) - 1) for ids in train_ids)
     val_target_tokens = sum(max(0, len(ids) - 1) for ids in val_ids)
-    print("\\nTRAINING DATASET PREFLIGHT")
+    print("\nTRAINING DATASET PREFLIGHT")
     print(f"  Model preset:       tiny")
     print(f"  Context length:    {context_length}")
     print(f"  Window stride:     {stride}")
@@ -170,7 +170,7 @@ def main():
         and tokenizer.vocab_size == model_config.vocab_size
     )
 
-    print("\\nRESULT")
+    print("\nRESULT")
     if train_ok and val_ok and dataset_ok:
         print("PASS: both splits round-trip exactly with zero unknown tokens.")
         print("PASS: training and validation windows are created using the trainer's settings.")
