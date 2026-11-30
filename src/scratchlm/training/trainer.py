@@ -14,7 +14,7 @@ from torch.utils.data import DataLoader
 from scratchlm.model import ScratchLM
 from scratchlm.model.config import TransformerConfig, TrainingConfig, TokenizerConfig
 from scratchlm.tokenizer import BaseTokenizer, BPETokenizer
-from scratchlm.data import TextDataset, TokenizedDataset, SlidingWindowDataset
+from scratchlm.data import TextDataset, SlidingWindowDataset
 from scratchlm.utils import paths, get_logger, set_seed
 from scratchlm.utils.logging import TrainingLogger
 from .loop import TrainingLoop
@@ -84,9 +84,9 @@ class Trainer:
         # Initialize components
         self.model: Optional[ScratchLM] = None
         self.tokenizer: Optional[BaseTokenizer] = None
-        self.train_dataset: Optional[TokenizedDataset] = None
-        self.val_dataset: Optional[TokenizedDataset] = None
-        self.test_dataset: Optional[TokenizedDataset] = None
+        self.train_dataset: Optional[SlidingWindowDataset] = None
+        self.val_dataset: Optional[SlidingWindowDataset] = None
+        self.test_dataset: Optional[SlidingWindowDataset] = None
         self.training_loop: Optional[TrainingLoop] = None
     
     def _get_default_configs(self) -> Tuple[TransformerConfig, TrainingConfig, TokenizerConfig]:
