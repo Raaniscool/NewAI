@@ -134,7 +134,7 @@ class InferenceEngine:
             raise FileNotFoundError(f"Checkpoint file not found: {checkpoint_path}")
 
         # Load PyTorch state dict
-        checkpoint = torch.load(checkpoint_path, map_location="cpu")
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
         if not isinstance(checkpoint, dict):
             raise ValueError(f"Invalid checkpoint format in {checkpoint_path}")
 
@@ -174,12 +174,11 @@ class InferenceEngine:
                     break
 
         if tokenizer_path is None or not Path(tokenizer_path).exists():
-            # Check local tokenizers
-            locs = self.find_local_tokenizers()
-            if locs:
-                tokenizer_path = locs[0]["path"]
-            else:
-                raise FileNotFoundError("No matching tokenizer directory found. Please specify tokenizer path.")
+            raise FileNotFoundError(
+                "The tokenizer saved with this checkpoint could not be found. "
+                "Pass its exact tokenizer directory with tokenizer_path; refusing "
+                "to substitute an unrelated, newest tokenizer."
+            )
 
         tokenizer_path = Path(tokenizer_path)
         tokenizer = load_tokenizer(tokenizer_path)
